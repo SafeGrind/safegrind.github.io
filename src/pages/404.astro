@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="You Died">
+  <section class="wrap over">
+    <p class="eyebrow">Error 404</p>
+    <h1>You Died</h1>
+    <p>This page doesn't exist. Maybe it despawned.</p>
+    <div class="cta">
+      <a class="btn" href="/">Respawn at Camp</a>
+      <a class="btn ghost" href="/#lobby">Contact Me</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .over { min-height: 80vh; display: grid; place-content: center; text-align: center; gap: 10px; }
+  h1 { font-size: clamp(64px, 12vw, 140px); color: #c4302b; letter-spacing: .08em; text-shadow: 0 0 40px rgba(196,48,43,.45); font-weight: 600; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  .cta { display: flex; gap: 14px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+</style>

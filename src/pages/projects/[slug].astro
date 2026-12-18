@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects, type Project } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Project };
+const i = projects.findIndex((x) => x.slug === p.slug);
+const prev = projects[i - 1];
+const next = projects[i + 1];
+---
+<Base title={p.name} description={p.summary}>
+  <article class="wrap quest-page">
+    <a class="back" href="/#expeditions">← Back to projects</a>
+
+    <header class="q-head">
+      <p class="eyebrow">Expedition {String(i + 1).padStart(2, '0')} · Crew: {p.party}</p>
+      <h1>{p.name}</h1>
+      <p class="lead">{p.summary}</p>
+      <div class="cta">
+        {p.demo && <a class="btn" href={p.demo} target="_blank" rel="noopener">▶ Play in Browser</a>}
+        <a class={p.demo ? "btn ghost" : "btn"} href={p.repo} target="_blank" rel="noopener">View Code ↗</a>
+      </div>
+    </header>
+
+    {p.video && (
+      <div class="panel video">
+        <iframe src={p.video} title={`${p.name} pitch video`} loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    )}
+
+    {p.image && !p.video && (
+      <figure class="panel shot">
+        <img src={p.image} alt={p.imageCaption ?? p.name} loading="lazy" />
+        {p.imageCaption && <figcaption>{p.imageCaption}</figcaption>}
+      </figure>
+    )}
+
+    <div class="q-body">
+      <div class="panel">
+        <h2>Overview</h2>
+        {p.description.map((d) => <p>{d}</p>)}
+        <h2>Why I Built It</h2>
+        <p>{p.why}</p>
+        <h2>Who It's For</h2>
+        <p>{p.forWho}</p>
+      </div>
+      <aside class="side-col">
+        <div class="panel">
+          <h2>Highlights</h2>
+          <ul class="hl">{p.highlights.map((h) => <li>{h}</li>)}</ul>
+        </div>
+        <div class="panel">
+          <h2>Tech Used</h2>
+          <div class="loot">{p.tech.map((t) => <span class="tag">{t}</span>)}</div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="Other projects">
+      {prev ? <a class="btn ghost" href={`/projects/${prev.slug}/`}>← {prev.name}</a> : <span></span>}
+      {next && <a class="btn ghost" href={`/projects/${next.slug}/`}>{next.name} →</a>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .quest-page { padding: calc(var(--bar-h) + 40px) 0 40px; }
+  .back { display: inline-block; font: 600 16px/1 var(--head); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); text-decoration: none; margin-bottom: 28px; }
+  .back:hover { color: var(--ember-2); }
+  .q-head h1 { font-size: clamp(42px, 7vw, 76px); margin: 12px 0 16px; }
+  .lead { font-size: 21px; color: #c9d0e0; max-width: 60ch; margin: 0 0 26px; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 40px; }
+  .video { padding: 8px; margin-bottom: 28px; }
+  .shot { padding: 8px; margin: 0 0 28px; }
+  .shot img { width: 100%; display: block; }
+  .shot figcaption { color: var(--muted); font-size: 14px; padding: 10px 6px 2px; }
+  .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+  .q-body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start; }
+  .q-body h2 { font-size: 26px; color: var(--ember-2); margin: 28px 0 10px; }
+  .q-body h2:first-child { margin-top: 0; }
+  .q-body p { margin: 0 0 14px; }
+  .side-col { display: grid; gap: 24px; }
+  .hl { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .hl li { padding-left: 20px; position: relative; }
+  .hl li::before { content: ''; position: absolute; left: 0; top: 10px; width: 8px; height: 8px; background: var(--ember); transform: rotate(45deg); }
+  .loot { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+  @media (max-width: 820px) { .q-body { grid-template-columns: 1fr; } }
+</style>

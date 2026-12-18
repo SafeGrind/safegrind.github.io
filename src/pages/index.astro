@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import Island from '../components/Island.astro';
+import { profile, skills, projects, questSlots, games, hobbiesText } from '../data/site';
+
+const locked = Math.max(0, questSlots - projects.length);
+const kinds = [
+  { id: 'all', label: 'All' },
+  { id: 'language', label: 'Languages' },
+  { id: 'framework', label: 'Frameworks' },
+  { id: 'tool', label: 'Tools' },
+];
+const levels = ['', 'Beginner', 'Familiar', 'Comfortable', 'Proficient', 'Advanced'];
+---
+<Base home>
+  <!-- ── CAMP (hero) ── -->
+  <section id="camp" class="camp">
+    <Island />
+    <div class="wrap camp-text">
+      <p class="eyebrow">Day 1,095 · Computer Science</p>
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.title}</p>
+      <p class="tagline">{profile.tagline}</p>
+      <div class="cta">
+        <a class="btn" href="#expeditions">View Projects</a>
+        <a class="btn ghost" href="#lobby">Contact</a>
+      </div>
+      <p class="controls">Press <kbd>1</kbd>–<kbd>6</kbd> to use the hotbar</p>
+    </div>
+  </section>
+
+  <!-- ── CHARACTER ── -->
+  <section id="character">
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">01 · Character</span><h2>About Me</h2></div>
+      <div class="char-grid">
+        <div class="panel about">
+          {profile.about.map((p) => <p>{p}</p>)}
+        </div>
+        <aside class="panel stats" aria-label="Character stats">
+          <dl>
+            <div><dt>Class</dt><dd>Developer</dd></div>
+            <div><dt>Level</dt><dd>Year {profile.year}</dd></div>
+            <div><dt>Guild</dt><dd>{profile.school}</dd></div>
+            <div><dt>Training</dt><dd>{profile.program}</dd></div>
+          </dl>
+          <div class="quest">
+            <span class="eyebrow">Main Quest</span>
+            <p>{profile.mainQuest}</p>
+            <div class="quest-bar" aria-hidden="true"><span></span></div>
+            <small>In progress</small>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INVENTORY ── -->
+  <section id="inventory">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">02 · Inventory</span><h2>Skills</h2>
+        <p>Languages, frameworks and tools I've used in real projects, and how comfortable I am with each.</p>
+      </div>
+      <div class="filters" role="tablist" aria-label="Filter skills">
+        {kinds.map((k, i) => (
+          <button role="tab" class="filter" data-filter={k.id} aria-selected={i === 0 ? 'true' : 'false'}>{k.label}</button>
+        ))}
+      </div>
+      <ul class="inv">
+        {skills.map((s) => (
+          <li class={`item ${s.kind}`} data-kind={s.kind}>
+            <span class="item-kind">{s.kind}</span>
+            <span class="item-name">{s.name}</span>
+            <span class="item-level">
+              <span class="meter" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i class={n <= s.level ? 'on' : ''}></i>)}</span>
+              <span>{levels[s.level]}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── EXPEDITIONS (projects) ── -->
+  <section id="expeditions">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">03 · Expeditions</span><h2>Projects</h2>
+        <p>Things I've built at school and on my own. Open one for the full story, or go straight to the code.</p>
+      </div>
+      <div class="exp">
+        {projects.map((p, i) => (
+          <article class="panel hover card">
+            <div class="card-top">
+              <span class="eyebrow">Expedition {String(i + 1).padStart(2, '0')}</span>
+              <span class="diff" title={`Difficulty ${p.difficulty} of 5`}>
+                {[1, 2, 3, 4, 5].map((n) => <i class={n <= p.difficulty ? 'on' : ''}></i>)}
+              </span>
+            </div>
+            <h3><a href={`/projects/${p.slug}/`}>{p.name}</a></h3>
+            <p>{p.summary}</p>
+            <p class="crew">Crew: {p.party}</p>
+            <div class="loot">{p.tech.map((t) => <span class="tag">{t}</span>)}</div>
+            <div class="card-actions">
+              {p.demo && <a class="btn" href={p.demo} target="_blank" rel="noopener">▶ Play</a>}
+              <a class={p.demo ? 'btn ghost' : 'btn'} href={`/projects/${p.slug}/`}>Details</a>
+              <a class="btn ghost" href={p.repo} target="_blank" rel="noopener">Code ↗</a>
+            </div>
+          </article>
+        ))}
+        {Array.from({ length: locked }).map((_, i) => (
+          <article class="panel card locked" aria-label="Undiscovered project">
+            <span class="eyebrow">Expedition {String(projects.length + i + 1).padStart(2, '0')}</span>
+            <div class="fog" aria-hidden="true">?</div>
+            <h3>Undiscovered</h3>
+            <p>Coming soon.</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PLAYTIME (hobbies) ── -->
+  <section id="playtime">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">04 · Hobbies</span><h2>Off the Clock</h2>
+      </div>
+      <div class="panel play">
+        <div class="play-text">
+          {hobbiesText.map((p) => <p>{p}</p>)}
+        </div>
+        <div class="games">
+          <span class="eyebrow">Favourite games</span>
+          <ul>{games.map((g) => <li><span>{g.name}</span><small>{g.genre}</small></li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LOBBY (contact) ── -->
+  <section id="lobby">
+    <div class="wrap">
+      <div class="panel lobby">
+        <span class="eyebrow">05 · Lobby</span>
+        <h2>Join My Lobby</h2>
+        <p>I'm open to internships and junior roles in software and game development. If you'd like to talk, send me a message.</p>
+        <div class="players">
+          <div class="player me"><span class="dot"></span>{profile.name} <em>Host</em></div>
+          <div class="player open">Waiting for player…</div>
+        </div>
+        <div class="cta">
+          <a class="btn" href={`mailto:${profile.email}`}>Email Me</a>
+          <a class="btn ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn ghost" href={profile.github} target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <p class="mail">{profile.email}</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.filter')];
+    const items = [...document.querySelectorAll<HTMLElement>('.item')];
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      const f = t.dataset.filter;
+      items.forEach((s) => s.classList.toggle('dim', f !== 'all' && s.dataset.kind !== f));
+    }));
+  </script>
+</Base>
+
+<style>
+  /* camp */
+  .camp { position: relative; min-height: 100vh; display: flex; align-items: center; padding: calc(var(--bar-h) + 20px) 0 calc(var(--hotbar-h) + 20px); overflow: hidden; }
+  .camp::after { content: ''; position: absolute; inset: auto 0 0; height: 160px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+  .camp-text { position: relative; z-index: 1; pointer-events: none; }
+  .camp-text > * { pointer-events: auto; max-width: 560px; }
+  .camp h1 { font-size: clamp(56px, 9vw, 112px); line-height: .92; margin: 14px 0 16px; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+  .role { font: 600 22px/1.2 var(--head); text-transform: uppercase; letter-spacing: .08em; color: var(--moon); margin: 0 0 14px; }
+  .tagline { font-size: 20px; color: #c9d0e0; margin: 0 0 30px; max-width: 34ch; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .controls { margin-top: 26px; color: var(--muted); font-size: 15px; }
+
+  /* character */
+  .char-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; }
+  .about p { margin: 0 0 16px; }
+  .about p:last-child { margin: 0; }
+  .stats dl { margin: 0; display: grid; gap: 12px; }
+  .stats dl div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--edge); padding-bottom: 10px; }
+  .stats dt { font: 600 15px/1.4 var(--head); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .stats dd { margin: 0; text-align: right; font-weight: 500; }
+  .quest { margin-top: 22px; padding: 16px; background: rgba(255, 138, 61, .07); border: 1px solid rgba(255, 138, 61, .3); }
+  .quest p { margin: 6px 0 12px; font: 700 22px/1.2 var(--head); text-transform: uppercase; }
+  .quest-bar { height: 6px; background: rgba(255,255,255,.08); }
+  .quest-bar span { display: block; height: 100%; width: 38%; background: linear-gradient(90deg, var(--ember), var(--ember-2)); box-shadow: 0 0 10px var(--ember); }
+  .quest small { color: var(--muted); font-size: 13px; }
+
+  /* inventory */
+  .filters { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .filter { font: 600 15px/1 var(--head); text-transform: uppercase; letter-spacing: .1em; padding: 10px 16px; cursor: pointer; color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--edge); }
+  .filter[aria-selected='true'] { color: var(--ink); border-color: var(--ember); background: rgba(255,138,61,.14); }
+  .inv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .item {
+    --k: var(--ember);
+    display: grid; gap: 6px; padding: 14px 16px; min-height: 100px; align-content: space-between;
+    background: rgba(255,255,255,.03); border: 1px solid var(--edge); border-top: 3px solid var(--k);
+    transition: opacity .2s, transform .15s, border-color .15s;
+  }
+  .item:hover { transform: translateY(-3px); border-color: var(--k); }
+  .item.dim { opacity: .15; }
+  .item.framework { --k: var(--moon); } .item.tool { --k: #7aa2ff; }
+  .item-kind { font: 600 12px/1 var(--head); text-transform: uppercase; letter-spacing: .14em; color: var(--k); }
+  .item-name { font: 700 22px/1.1 var(--head); }
+  .item-level { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .meter { display: flex; gap: 3px; }
+  .meter i { width: 12px; height: 6px; background: rgba(255,255,255,.12); }
+  .meter i.on { background: var(--k); }
+
+  /* expeditions */
+  .exp { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  .card { display: flex; flex-direction: column; gap: 12px; }
+  .card p { margin: 0; }
+  .card h3 a { color: var(--ink); text-decoration: none; }
+  .card h3 a:hover { color: var(--ember-2); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .diff { display: flex; gap: 3px; }
+  .diff i { width: 8px; height: 14px; background: rgba(255,255,255,.12); transform: skewX(-15deg); }
+  .diff i.on { background: var(--ember); }
+  .crew { color: var(--moon); font: 600 15px/1 var(--head); text-transform: uppercase; letter-spacing: .1em; }
+  .loot { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+  .card-actions .btn { padding: 12px 15px; font-size: 15px; gap: 6px; }
+  .locked { min-height: 260px; align-items: center; justify-content: center; text-align: center; color: var(--muted);
+    background-color: rgba(18,24,40,.5); }
+  .locked .eyebrow { color: var(--muted); }
+  .fog { font: 700 64px/1 var(--head); color: rgba(255,255,255,.15); }
+
+  /* off the clock */
+  .play { display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: start; }
+  .play-text p { margin: 0 0 16px; }
+  .play-text p:last-child { margin: 0; }
+  .games ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; }
+  .games li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--edge); }
+  .games li:last-child { border-bottom: 0; }
+  .games li span { font-weight: 500; }
+  .games li small { font-size: 15px; color: var(--muted); text-align: right; }
+
+  /* lobby */
+  .lobby { text-align: center; padding: 56px 26px; }
+  .lobby h2 { margin: 10px 0 14px; }
+  .lobby > p { color: var(--muted); max-width: 56ch; margin: 0 auto 26px; }
+  .players { display: grid; gap: 8px; max-width: 420px; margin: 0 auto 28px; text-align: left; }
+  .player { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--edge); background: rgba(255,255,255,.03); font-weight: 500; }
+  .player em { margin-left: auto; font: 600 13px/1 var(--head); text-transform: uppercase; letter-spacing: .12em; color: var(--ember); font-style: normal; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #5fd16b; box-shadow: 0 0 8px #5fd16b; }
+  .player.open { border-style: dashed; color: var(--muted); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .5; } }
+  .lobby .cta { justify-content: center; }
+  .mail { color: var(--muted); margin: 18px 0 0; font-size: 15px; }
+
+  @media (max-width: 860px) {
+    .char-grid, .play { grid-template-columns: 1fr; }
+    .camp { align-items: flex-end; }
+    .camp-text { background: linear-gradient(transparent, rgba(11,15,26,.85) 30%); padding-top: 40px; }
+  }
+  @media (max-width: 560px) {
+    .inv { grid-template-columns: 1fr 1fr; }
+    .item-name { font-size: 19px; }
+    .exp { grid-template-columns: 1fr; }
+  }
+  @media (hover: none) { .controls { display: none; } }
+</style>
